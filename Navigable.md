@@ -51,8 +51,6 @@ And...
 
 > A [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable)'s active document is its [active session history entry](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-active-history-entry)'s [document](https://html.spec.whatwg.org/multipage/browsing-the-web.html#she-document).
 
-Where "active session history entry" is a concept of the `NavigationAPI`.
-
 Implementing Navigation API would biting off too much given it's size.
 
 To avoid tying the implementation of `Navigable` to `Navigation API` it will be necessary to use another method to determine `Document` without either `DocumentState` or `SessionHistoryEntry` until `Navigable` exists in Servo.
@@ -85,17 +83,39 @@ This holds for:
 
 > To get the top-level traversable of a [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) inputNavigable ...
 
- 
-
 
 ---
 
-### How does Servo's implementation differ from the spec?
+Examples of how `Navigable` is accessed from difference contexts:
 
-TODO
+---
 
-### What are Navigables relationships with `Document` and `BrowsingContext`?
+[Opening and closing windows](https://html.spec.whatwg.org/multipage/nav-history-apis.html#apis-for-creating-and-navigating-browsing-contexts-by-name)
 
-TODO:
+- [The window open steps](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window-open-steps):
 
-Need to understand common algorithms in the Spec where we have `Document` and are asked to get `Document's Navigable` or similar.
+> Let targetNavigable and windowType be the result of applying [the rules for choosing a navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#the-rules-for-choosing-a-navigable) given target, sourceDocument's [node navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#node-navigable), and noopener.
+
+[The rules for choosing a navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#the-rules-for-choosing-a-navigable)
+
+- [DOM Window close()](https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-window-close)
+
+> Let thisTraversable be [this](https://webidl.spec.whatwg.org/#this)'s [navigable](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window-navigable).
+
+> If thisTraversable is not a [top-level traversable](https://html.spec.whatwg.org/multipage/document-sequences.html#top-level-traversable), then return.
+
+> Let browsingContext be thisTraversable's [active browsing context](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-bc).
+
+- [DOM top()](https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-top)
+
+---
+
+
+
+...many many more, but it is accessed from many directions, wither by requesting `Navigable`'s WindowProxy, Document's `Navigable` ([or inclusive descendant Navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#inclusive-descendant-navigables)), `Navigable`'s `BrowsingContext`, etc...
+
+### Status
+
+Given my current understanding of the interactions within `Script` it's difficult for me to visualise where the `Navigable` component would exist, especially given that it seems to impact so many core components with as `BrowsingContext`, `WindowProxy` and `Document` - the boundary between DOM (Document) and `BrowsingContext` and is unclear to me.
+
+I will need to get better informed to progress this forward - A useful outcome of this might be improving the current [architecture documentation](https://book.servo.org/architecture/script.html) in the Book.
