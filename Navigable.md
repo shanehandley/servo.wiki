@@ -47,11 +47,13 @@ However this becomes linked to the `Navigation API` since the relationship of `A
 
 > To get the node navigable of a [node](https://dom.spec.whatwg.org/#interface-node) node, return the [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) whose [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document) is node's [node document](https://dom.spec.whatwg.org/#concept-node-document), or null if there is no such [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable).
 
-And...
+This suggests a Set/HashMap of `Navigable`s that can br queried. [Ladybird does this](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/DOM/Node.cpp#L373), using a [HashTable of `Navigables`](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L78) on which they can [query](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L176) using a document reference.
+
+However the following step related to determing `Navigable`' active document...
 
 > A [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable)'s active document is its [active session history entry](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-active-history-entry)'s [document](https://html.spec.whatwg.org/multipage/browsing-the-web.html#she-document).
 
-Implementing Navigation API would biting off too much given it's size.
+...is very much linked to the Navigation API, which would biting off too much given it's size.
 
 To avoid tying the implementation of `Navigable` to `Navigation API` it will be necessary to use another method to determine `Document` without either `DocumentState` or `SessionHistoryEntry` until `Navigable` exists in Servo.
 
