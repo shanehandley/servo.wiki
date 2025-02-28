@@ -47,7 +47,11 @@ However this becomes linked to the `Navigation API` since the relationship of `A
 
 > To get the node navigable of a [node](https://dom.spec.whatwg.org/#interface-node) node, return the [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) whose [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document) is node's [node document](https://dom.spec.whatwg.org/#concept-node-document), or null if there is no such [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable).
 
-This suggests a Set/HashMap of `Navigable`s that can br queried. [Ladybird does this](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/DOM/Node.cpp#L373), using a [HashTable of `Navigables`](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L78) on which they can [query](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L176) using a document reference.
+And https://html.spec.whatwg.org/multipage/nav-history-apis.html#window-navigable:
+
+> A [Window](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window)'s navigable is the [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) whose [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document) is the [Window](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window)'s [associated Document](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window)'s, or null if there is no such [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable).
+
+These suggests a Set/HashMap of `Navigable`s that can br queried. [Ladybird does this](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/DOM/Node.cpp#L373), using a [HashTable of `Navigables`](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L78) on which they can [query](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L176) using a document reference.
 
 However the following step related to determing `Navigable`' active document...
 
@@ -90,7 +94,17 @@ This holds for:
 
 Examples of how `Navigable` is accessed from difference contexts:
 
+https://html.spec.whatwg.org/multipage/document-sequences.html#related-navigable-collections
+
 ---
+
+Window: A [Window](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window)'s navigable is the [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) whose [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document) is the [Window](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window)'s [associated Document](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window)'s, or null if there is no such [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable).
+
+Browsing Context: A [browsing context](https://html.spec.whatwg.org/multipage/document-sequences.html#browsing-context)'s top-level traversable is its [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#active-document)'s [node navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#node-navigable)'s [top-level traversable](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-top)
+
+---
+
+Misc interesting tidbits:
 
 [Opening and closing windows](https://html.spec.whatwg.org/multipage/nav-history-apis.html#apis-for-creating-and-navigating-browsing-contexts-by-name)
 
@@ -111,8 +125,6 @@ Examples of how `Navigable` is accessed from difference contexts:
 - [DOM top()](https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-top)
 
 ---
-
-
 
 ...many many more, but it is accessed from many directions, wither by requesting `Navigable`'s WindowProxy, Document's `Navigable` ([or inclusive descendant Navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#inclusive-descendant-navigables)), `Navigable`'s `BrowsingContext`, etc...
 
