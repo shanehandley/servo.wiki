@@ -6,13 +6,23 @@ A brief overview of the Spec's definition of `Navigable` and how it relates to e
 
 ---
 
+## Navigables
+
+Introduced in https://github.com/whatwg/html/pull/6315
+
+> This monster completely rewrites everything to do with navigation and traversal.
+
+> It introduces the "navigable" and "traversable navigable" concepts, which take on many of the roles that browsing contexts previously did, but better.
+
+### Structure in the Spec
+
 > A browsing context is a programmatic representation of a series of documents, multiple of which can *live within* a single [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable)....
 
 The suggestion that BC's "live within" Navigables is odd - the relationship is a little murky.
 
 > A [browsing context](https://html.spec.whatwg.org/multipage/document-sequences.html#browsing-context)'s top-level traversable is its [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#active-document)'s [node navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#node-navigable)'s [top-level traversable](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-top).
 
-Where the top-level traversable (traversable == traversable Navigable) is ancestor Navigable without a parent.
+Where the top-level traversable (traversable == traversable `Navigable`) is the ancestor Navigable without a parent.
 
 > To get the node navigable of a [node](https://dom.spec.whatwg.org/#interface-node) node, return the [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) whose [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document) is node's [node document](https://dom.spec.whatwg.org/#concept-node-document), or null if there is no such [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable).
 
@@ -128,8 +138,188 @@ Misc interesting tidbits:
 
 ...many many more, but it is accessed from many directions, wither by requesting `Navigable`'s WindowProxy, Document's `Navigable` ([or inclusive descendant Navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#inclusive-descendant-navigables)), `Navigable`'s `BrowsingContext`, etc...
 
-### Status
+### Implementation
 
-Given my current understanding of the interactions within `Script` it's difficult for me to visualise where the `Navigable` component would exist, especially given that it seems to impact so many core components with as `BrowsingContext`, `WindowProxy` and `Document` - the boundary between DOM (Document) and `BrowsingContext` and is unclear to me.
+#### Requirements:
 
-I will need to get better informed to progress this forward - A useful outcome of this might be improving the current [architecture documentation](https://book.servo.org/architecture/script.html) in the Book.
+1. Servo needs to store (where?) a list of navigables.
+2. This list of navigables will need to be queried to support algorithms:
+2.1: 
+
+1. References to Navigation API should be sidestepped, but there should be consideration and abstractions that accomodate the implementation in the future.
+
+### Spec references:
+
+Referenced in:
+
+[2.1.6 Plugins](https://html.spec.whatwg.org/multipage/infrastructure.html#plugins:navigable)
+
+[4.2.3 The base element](https://html.spec.whatwg.org/multipage/semantics.html#the-base-element:navigable) [(2)](https://html.spec.whatwg.org/multipage/semantics.html#the-base-element:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/semantics.html#the-base-element:navigable-3)
+
+[4.5.1 The a element](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element:navigable)
+
+[4.6.2 Links created by a and area elements](https://html.spec.whatwg.org/multipage/links.html#links-created-by-a-and-area-elements:navigable)
+
+[4.6.7.14 Link type "noopener"](https://html.spec.whatwg.org/multipage/links.html#link-type-noopener:navigable)
+
+[4.8.5 The iframe element](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element:navigable) [(2)](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element:navigable-2)
+
+[4.8.13 The area element](https://html.spec.whatwg.org/multipage/image-maps.html#the-area-element:navigable)
+
+[4.10.3 The form element](https://html.spec.whatwg.org/multipage/forms.html#the-form-element:navigable)
+
+[4.10.5 The input element](https://html.spec.whatwg.org/multipage/input.html#the-input-element:navigable)
+
+[4.10.6 The button element](https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element:navigable)
+
+[6.4.2 Processing model](https://html.spec.whatwg.org/multipage/interaction.html#user-activation-processing-model:navigable)
+
+[6.6.4 Processing model](https://html.spec.whatwg.org/multipage/interaction.html#focus-processing-model:navigable) [(2)](https://html.spec.whatwg.org/multipage/interaction.html#focus-processing-model:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/interaction.html#focus-processing-model:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/interaction.html#focus-processing-model:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/interaction.html#focus-processing-model:navigable-5)
+
+[6.6.5 Sequential focus navigation](https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation:navigable) [(2)](https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation:navigable-2)
+
+[6.6.6 Focus management APIs](https://html.spec.whatwg.org/multipage/interaction.html#focus-management-apis:navigable)
+
+[6.11.5 Processing model](https://html.spec.whatwg.org/multipage/dnd.html#drag-and-drop-processing-model:navigable)
+
+[7.1.4.2 Embedder policy checks](https://html.spec.whatwg.org/multipage/browsers.html#embedder-policy-checks:navigable)
+
+[7.2.2 The Window object](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-window-object:navigable) [(2)](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-window-object:navigable-2)
+
+[7.2.2.1 Opening and closing windows](https://html.spec.whatwg.org/multipage/nav-history-apis.html#apis-for-creating-and-navigating-browsing-contexts-by-name:navigable)
+
+[7.2.2.3 Named access on the Window object](https://html.spec.whatwg.org/multipage/nav-history-apis.html#named-access-on-the-window-object:navigable) [(2)](https://html.spec.whatwg.org/multipage/nav-history-apis.html#named-access-on-the-window-object:navigable-2)
+
+[7.2.4 The Location interface](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-location-interface:navigable)
+
+[7.2.6.1 Introduction](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigation-api-intro:navigable) [(2)](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigation-api-intro:navigable-2)
+
+[7.2.6.6 The history entry list](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-history-entry-list:navigable) [(2)](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-history-entry-list:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-history-entry-list:navigable-3)
+
+[7.2.6.7 Initiating navigations](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigation-api-initiating-navigations:navigable) [(2)](https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigation-api-initiating-navigations:navigable-2)
+
+[7.2.6.8 Ongoing navigation tracking](https://html.spec.whatwg.org/multipage/nav-history-apis.html#ongoing-navigation-tracking:navigable) [(2)](https://html.spec.whatwg.org/multipage/nav-history-apis.html#ongoing-navigation-tracking:navigable-2)
+
+[7.3 Infrastructure for sequences of documents](https://html.spec.whatwg.org/multipage/document-sequences.html#infrastructure-for-sequences-of-documents:navigable)
+
+[7.3.1 Navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable) [(2)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-5) [(6)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-6) [(7)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-7) [(8)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-8) [(9)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-9) [(10)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-10) [(11)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-11) [(12)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigables:navigable-12)
+
+[7.3.1.1 Traversable navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#traversable-navigables:navigable) [(2)](https://html.spec.whatwg.org/multipage/document-sequences.html#traversable-navigables:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/document-sequences.html#traversable-navigables:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/document-sequences.html#traversable-navigables:navigable-4)
+
+[7.3.1.2 Top-level traversables](https://html.spec.whatwg.org/multipage/document-sequences.html#top-level-traversables:navigable) [(2)](https://html.spec.whatwg.org/multipage/document-sequences.html#top-level-traversables:navigable-2)
+
+[7.3.1.3 Child navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#child-navigables:navigable) [(2)](https://html.spec.whatwg.org/multipage/document-sequences.html#child-navigables:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/document-sequences.html#child-navigables:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/document-sequences.html#child-navigables:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/document-sequences.html#child-navigables:navigable-5) [(6)](https://html.spec.whatwg.org/multipage/document-sequences.html#child-navigables:navigable-6) [(7)](https://html.spec.whatwg.org/multipage/document-sequences.html#child-navigables:navigable-7)
+
+[7.3.1.4 Jake diagrams](https://html.spec.whatwg.org/multipage/document-sequences.html#jake-diagrams:navigable) [(2)](https://html.spec.whatwg.org/multipage/document-sequences.html#jake-diagrams:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/document-sequences.html#jake-diagrams:navigable-3)
+
+[7.3.1.5 Related navigable collections](https://html.spec.whatwg.org/multipage/document-sequences.html#related-navigable-collections:navigable) [(2)](https://html.spec.whatwg.org/multipage/document-sequences.html#related-navigable-collections:navigable-2)
+
+[7.3.1.7 Navigable target names](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-target-names:navigable) [(2)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-target-names:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-target-names:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-target-names:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-target-names:navigable-5) [(6)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-target-names:navigable-6) [(7)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-target-names:navigable-7) [(8)](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-target-names:navigable-8)
+
+[7.3.2 Browsing contexts](https://html.spec.whatwg.org/multipage/document-sequences.html#windows:navigable) [(2)](https://html.spec.whatwg.org/multipage/document-sequences.html#windows:navigable-2)
+
+[7.3.3 Fully active documents](https://html.spec.whatwg.org/multipage/document-sequences.html#fully-active-documents:navigable)
+
+[7.4 Navigation and session history](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-and-session-history:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-and-session-history:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-and-session-history:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-and-session-history:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-and-session-history:navigable-5) [(6)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-and-session-history:navigable-6)
+
+[7.4.1.2 Document state](https://html.spec.whatwg.org/multipage/browsing-the-web.html#document-state:navigable)
+
+[7.4.1.3 Centralized modifications of session history](https://html.spec.whatwg.org/multipage/browsing-the-web.html#centralized-modifications-of-session-history:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#centralized-modifications-of-session-history:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#centralized-modifications-of-session-history:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#centralized-modifications-of-session-history:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#centralized-modifications-of-session-history:navigable-5) [(6)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#centralized-modifications-of-session-history:navigable-6)
+
+[7.4.1.4 Low-level operations on session history](https://html.spec.whatwg.org/multipage/browsing-the-web.html#low-level-operations-on-session-history:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#low-level-operations-on-session-history:navigable-2)
+
+[7.4.2 Navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigating-across-documents:navigable)
+
+[7.4.2.1 Supporting concepts](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-supporting-concepts:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-supporting-concepts:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigation-supporting-concepts:navigable-3)
+
+[7.4.2.2 Beginning navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#beginning-navigation:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#beginning-navigation:navigable-2)
+
+[7.4.2.3.1 The usual cross-document navigation case](https://html.spec.whatwg.org/multipage/browsing-the-web.html#the-usual-cross-document-navigation-case:navigable)
+
+[7.4.2.3.2 The javascript: URL special case](https://html.spec.whatwg.org/multipage/browsing-the-web.html#the-javascript:-url-special-case:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#the-javascript:-url-special-case:navigable-2)
+
+[7.4.2.3.3 Fragment navigations](https://html.spec.whatwg.org/multipage/browsing-the-web.html#scroll-to-fragid:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#scroll-to-fragid:navigable-2)
+
+[7.4.2.3.4 Non-fetch schemes and external software](https://html.spec.whatwg.org/multipage/browsing-the-web.html#non-fetch-schemes-and-external-software:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#non-fetch-schemes-and-external-software:navigable-2)
+
+[7.4.2.4 Preventing navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#preventing-navigation:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#preventing-navigation:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#preventing-navigation:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#preventing-navigation:navigable-4)
+
+[7.4.2.5 Aborting navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#aborting-navigation:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#aborting-navigation:navigable-2)
+
+[7.4.3 Reloading and traversing](https://html.spec.whatwg.org/multipage/browsing-the-web.html#reloading-and-traversing:navigable)
+
+[7.4.5 Populating a session history entry](https://html.spec.whatwg.org/multipage/browsing-the-web.html#populating-a-session-history-entry:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#populating-a-session-history-entry:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#populating-a-session-history-entry:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#populating-a-session-history-entry:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#populating-a-session-history-entry:navigable-5) [(6)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#populating-a-session-history-entry:navigable-6)
+
+[7.4.6.1 Updating the traversable](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable) [(2)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-5) [(6)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-6) [(7)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-7) [(8)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-8) [(9)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-9) [(10)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-10) [(11)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-11) [(12)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-12) [(13)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-13) [(14)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-14) [(15)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-15) [(16)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-16) [(17)](https://html.spec.whatwg.org/multipage/browsing-the-web.html#updating-the-traversable:navigable-17)
+
+[7.4.6.5 Persisted history entry state](https://html.spec.whatwg.org/multipage/browsing-the-web.html#persisted-user-state-restoration:navigable)
+
+[7.5.7 Loading a document for inline content that doesn't have a DOM](https://html.spec.whatwg.org/multipage/document-lifecycle.html#read-ua-inline:navigable)
+
+[7.5.11 Aborting a document load](https://html.spec.whatwg.org/multipage/document-lifecycle.html#aborting-a-document-load:navigable)
+
+[7.6 The `X-Frame-Options` header](https://html.spec.whatwg.org/multipage/document-lifecycle.html#the-x-frame-options-header:navigable)
+
+[7.8 Browser user interface considerations](https://html.spec.whatwg.org/multipage/document-lifecycle.html#nav-traversal-ui:navigable) [(2)](https://html.spec.whatwg.org/multipage/document-lifecycle.html#nav-traversal-ui:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/document-lifecycle.html#nav-traversal-ui:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/document-lifecycle.html#nav-traversal-ui:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/document-lifecycle.html#nav-traversal-ui:navigable-5)
+
+[8.1.7.3 Processing model](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model:navigable) [(2)](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model:navigable-4) [(5)](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model:navigable-5) [(6)](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model:navigable-6) [(7)](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model:navigable-7) [(8)](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model:navigable-8)
+
+[8.9.1.4 Custom scheme handlers: the registerProtocolHandler() method](https://html.spec.whatwg.org/multipage/system-state.html#custom-handlers:navigable)
+
+[10.2.3 The worker's lifetime](https://html.spec.whatwg.org/multipage/workers.html#the-worker's-lifetime:navigable)
+
+[12.3.1 User tracking](https://html.spec.whatwg.org/multipage/webstorage.html#user-tracking:navigable)
+
+[15.3.2 The page](https://html.spec.whatwg.org/multipage/rendering.html#the-page:navigable) [(2)](https://html.spec.whatwg.org/multipage/rendering.html#the-page:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/rendering.html#the-page:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/rendering.html#the-page:navigable-4)
+
+[15.7.1 Links, forms, and navigation](https://html.spec.whatwg.org/multipage/rendering.html#links,-forms,-and-navigation:navigable) [(2)](https://html.spec.whatwg.org/multipage/rendering.html#links,-forms,-and-navigation:navigable-2)
+
+[Elements](https://html.spec.whatwg.org/multipage/indices.html#elements-3:navigable)
+
+[Attributes](https://html.spec.whatwg.org/multipage/indices.html#attributes-3:navigable) [(2)](https://html.spec.whatwg.org/multipage/indices.html#attributes-3:navigable-2) [(3)](https://html.spec.whatwg.org/multipage/indices.html#attributes-3:navigable-3) [(4)](https://html.spec.whatwg.org/multipage/indices.html#attributes-3:navigable-4)
+
+[Events](https://html.spec.whatwg.org/multipage/indices.html#events-2:navigable)
+
+Target should reference a `Navigable`
+
+https://html.spec.whatwg.org/multipage/semantics.html#attr-base-target
+
+> The [base](https://html.spec.whatwg.org/multipage/semantics.html#the-base-element) element allows authors to specify the [document base URL](https://html.spec.whatwg.org/multipage/urls-and-fetching.html#document-base-url) for the purposes of parsing [URLs](https://url.spec.whatwg.org/#concept-url), and the name of the default [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) for the purposes of [following hyperlinks](https://html.spec.whatwg.org/multipage/links.html#following-hyperlinks-2). The element does not [represent](https://html.spec.whatwg.org/multipage/dom.html#represents) any content beyond this information.
+
+> The target attribute, if specified, must contain a [valid navigable target name or keyword](https://html.spec.whatwg.org/multipage/document-sequences.html#valid-navigable-target-name-or-keyword), which specifies which [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) is to be used as the default when [hyperlinks](https://html.spec.whatwg.org/multipage/links.html#hyperlink) and [forms](https://html.spec.whatwg.org/multipage/forms.html#the-form-element) in the [Document](https://html.spec.whatwg.org/multipage/dom.html#document) cause [navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate).
+
+https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element:navigable
+
+> [target](https://html.spec.whatwg.org/multipage/links.html#attr-hyperlink-target) — [Navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) for [hyperlink](https://html.spec.whatwg.org/multipage/links.html#hyperlink) [navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate)
+
+https://html.spec.whatwg.org/multipage/links.html#links-created-by-a-and-area-elements:navigable
+
+> The target attribute, if present, must be a [valid navigable target name or keyword](https://html.spec.whatwg.org/multipage/document-sequences.html#valid-navigable-target-name-or-keyword). It gives the name of the [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) that will be used. User agents use this name when [following hyperlinks](https://html.spec.whatwg.org/multipage/links.html#following-hyperlinks-2).
+
+https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element:navigable
+
+> If the [inclusive ancestor navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#inclusive-ancestor-navigables) of element's [node navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#node-navigable) contains a [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) whose [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document)'s [URL](https://dom.spec.whatwg.org/#concept-document-url) [equals](https://url.spec.whatwg.org/#concept-url-equals) url with [exclude fragments](https://url.spec.whatwg.org/#url-equals-exclude-fragments) set to true, then return null.
+
+https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element:navigable-2
+
+This relates to sandboxing, which is not yet implemented.
+
+> the [allow-top-navigation](https://html.spec.whatwg.org/multipage/browsers.html#attr-iframe-sandbox-allow-top-navigation) keyword allows the content to [navigate](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate) its [traversable navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-traversable);
+
+https://html.spec.whatwg.org/multipage/image-maps.html#the-area-element:navigable
+
+> [target](https://html.spec.whatwg.org/multipage/links.html#attr-hyperlink-target) — [Navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) for [hyperlink](https://html.spec.whatwg.org/multipage/links.html#hyperlink) [navigation](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate)
+
+Target... along with: https://html.spec.whatwg.org/multipage/forms.html#the-form-element:navigable, https://html.spec.whatwg.org/multipage/input.html#the-input-element:navigable and https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element:navigable
+
+https://html.spec.whatwg.org/multipage/interaction.html#user-activation-processing-model:navigable
+
+> [Extend](https://infra.spec.whatwg.org/#list-extend) windows with the [active window](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-window) of each of document's [descendant navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#descendant-navigables), filtered to include only those [navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) whose [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document)'s [origin](https://dom.spec.whatwg.org/#concept-document-origin) is [same origin](https://html.spec.whatwg.org/multipage/browsers.html#same-origin) with document's [origin](https://dom.spec.whatwg.org/#concept-document-origin).
+
+https://html.spec.whatwg.org/multipage/interaction.html#focus-processing-model:navigable
+
+> To get the focusable area for a focus target that is either an element that is not a [focusable area](https://html.spec.whatwg.org/multipage/interaction.html#focusable-area), or is a [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable), given an optional string focus trigger (default "other"), run the first matching set of steps from the following list:
+
+> If focus target is a [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) Return the [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable)'s [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document).
+
+> If focus target is a [navigable container](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-container) with a non-null [content navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#content-navigable) Return the [navigable container](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-container)'s [content navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#content-navigable)'s [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document).
