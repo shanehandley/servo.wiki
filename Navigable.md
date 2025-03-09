@@ -61,21 +61,55 @@ And https://html.spec.whatwg.org/multipage/nav-history-apis.html#window-navigabl
 
 > A [Window](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window)'s navigable is the [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) whose [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document) is the [Window](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window)'s [associated Document](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window)'s, or null if there is no such [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable).
 
-These suggests a Set/HashMap of `Navigable`s that can br queried. [Ladybird does this](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/DOM/Node.cpp#L373), using a [HashTable of `Navigables`](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L78) on which they can [query](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L176) using a document reference.
+These suggests a Set/HashMap of `Navigable`s that can be queried. [Ladybird does this](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/DOM/Node.cpp#L373), using a [HashTable of `Navigables`](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L78) on which they can [query](https://github.com/LadybirdBrowser/ladybird/blob/master/Libraries/LibWeb/HTML/Navigable.cpp#L176) using a document reference.
+
+Rather than a global pool of navigables, creation of any new Navigables should be within the same browsing context group, limiting the potential matches when performing things like [find a navigable by target name](https://html.spec.whatwg.org/multipage/document-sequences.html#find-a-navigable-by-target-name).
+
+This is murky because this set of Navigables must live somewhere, and be accessible where a process requires [choosing a navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#the-rules-for-choosing-a-navigable). This is currently referenced from:
+
+- [Following Hyperlinks](https://html.spec.whatwg.org/multipage/links.html#following-hyperlinks-2) (Step 7)
+- [Form Submission](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-submission-algorithm:the-rules-for-choosing-a-navigable) (Step 22)
+- [Opening and closing windows](https://html.spec.whatwg.org/multipage/nav-history-apis.html#apis-for-creating-and-navigating-browsing-contexts-by-name:the-rules-for-choosing-a-navigable)
+
+---
 
 However the following step related to determing `Navigable`' active document...
 
 > A [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable)'s active document is its [active session history entry](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-active-history-entry)'s [document](https://html.spec.whatwg.org/multipage/browsing-the-web.html#she-document).
 
-...is very much linked to the Navigation API, which would biting off too much given it's size.
+...feels troublesome. Independent of the implementation of the Navigation API (which does not need to happen alongside `Navigable`) if Navigable is directly related to a `Document` DOM object, this indicates to me that `Navigable` would need to be a DOM object, similar to `WindowProxy`.
 
-To avoid tying the implementation of `Navigable` to `Navigation API` it will be necessary to use another method to determine `Document` without either `DocumentState` or `SessionHistoryEntry` until `Navigable` exists in Servo.
+This makes the "Pool" of Navigables limited in where it is stored, since as DOM objects they should not exists "beyond" WindowProxy, ruling out `Constellation` or within a `BrowsingContextGroup`.
+
+This is troublesome [because](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy):
+
+> A WindowProxy is an exotic object that wraps a [Window](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window) ordinary object, indirecting most operations through to the wrapped object. Each [browsing context](https://html.spec.whatwg.org/multipage/document-sequences.html#browsing-context) has an associated [WindowProxy](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy) object. When the [browsing context](https://html.spec.whatwg.org/multipage/document-sequences.html#browsing-context) is [navigated](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate), the [Window](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window) object wrapped by the [browsing context](https://html.spec.whatwg.org/multipage/document-sequences.html#browsing-context)'s associated [WindowProxy](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy) object is changed.
+
+The language used here is confusing: The [navigate](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate) algorithm specifically states that "To navigate a navigable...".
+
+And relative to `BrowsingContext`:
+
+> A browsing context is a programmatic representation of a series of documents, multiple of which can live within a single [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable). Each [browsing context](https://html.spec.whatwg.org/multipage/document-sequences.html#browsing-context) has a corresponding [WindowProxy](https://html.spec.whatwg.org/multipage/nav-history-apis.html#windowproxy) object, as well as the following...
+
+So the 'pool' of Navigables that can be queried needs to consider Navigables across multiple Browsing Context's. The potential use case here from a user perspective being that a tab can contain a link with a target referencing the `target_name` of another tab.
+
+From https://github.com/whatwg/html/issues/4198#issuecomment-442082606:
+
+> A browsing context group: 
+
+> Holds a map of similar-origin window keys to agent clusters. A similar-origin window key is either (scheme, domain's registrable domain) or ("appropriate Spectre headers set", origin). (The second key is TBD, see https://github.com/whatwg/html/issues/3740 and https://github.com/whatwg/html/issues/4175.)
+
+> Holds a set of top-level browsing contexts, with the constrain that there can be at most one non-auxiliary browsing context. New non-auxiliary browsing contexts (e.g., via rel=noopener and soon target=_blank) result in a new browsing context group.
+
+> Is the scope for any name-based targating. (The actual lookup algorithm for names is still TBD, see https://github.com/whatwg/html/issues/313.)
+
+..."Is the scope for any name-based targating" also suggests that this Navigable pool should live at the browsing context group level.
 
 ### DocumentState's `target_name`
 
 > A [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable)'s target name is its [active session history entry](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-active-history-entry)'s [document state](https://html.spec.whatwg.org/multipage/browsing-the-web.html#she-document-state)'s [navigable target name](https://html.spec.whatwg.org/multipage/browsing-the-web.html#document-state-nav-target-name).
 
-This would make sense as a property of `Navigable` for the initial implementation.
+This would make sense as a direct property of `Navigable` for the initial implementation.
 
 Where the spec references `DocumentState` we could instead assume this to be referencing a `Document` initially. This would mean the above sentence would be interpreted as `Navigable's Document`.
 
@@ -93,7 +127,7 @@ This would reduce the required components down to something which the Navigation
 
 An initial implementation of `Navigable` could ignore references to `SessionHistoryEntry` and assume `DocumentState` is a reference to its `[Document]`.
 
-A parent `Navigable` would still valid.
+A parent `Navigable` would still be valid.
 
 This holds for:
 
