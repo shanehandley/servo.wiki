@@ -357,3 +357,5 @@ https://html.spec.whatwg.org/multipage/interaction.html#focus-processing-model:n
 > If focus target is a [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) Return the [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable)'s [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document).
 
 > If focus target is a [navigable container](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-container) with a non-null [content navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#content-navigable) Return the [navigable container](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable-container)'s [content navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#content-navigable)'s [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document).
+
+Google Chrome discussions on Browsing Context Groups and switching: https://docs.google.com/document/d/1jSOhWc2Uo8g8Wcb94YWQcf6SJgN_Rul6ih4Qt5HelE8/edit?tab=t.0
