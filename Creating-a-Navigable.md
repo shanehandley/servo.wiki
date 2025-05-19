@@ -1,5 +1,3 @@
-# Creation of Navigables
-
 Based on [The rules for choosing a navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#the-rules-for-choosing-a-navigable) in later steps, after "If the user agent has been configured such that in this instance it will create a new [top-level traversable](https://html.spec.whatwg.org/multipage/document-sequences.html#top-level-traversable)"...
 
 > 3. Let currentDocument be currentNavigable's [active document](https://html.spec.whatwg.org/multipage/document-sequences.html#nav-document).
