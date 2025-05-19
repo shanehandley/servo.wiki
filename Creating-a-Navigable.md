@@ -46,3 +46,8 @@ These are removed as part of Destroying a [Traversable Navigable](https://html.s
 > 5. [Remove](https://infra.spec.whatwg.org/#list-remove) traversable from the user agent's [top-level traversable set](https://html.spec.whatwg.org/multipage/document-sequences.html#top-level-traversable-set).
 
 This component in Constellation might be a good place to start.
+
+## Other places that Navigables are created
+
+https://html.spec.whatwg.org/multipage/document-sequences.html#create-a-fresh-top-level-traversable which ends up in the [flow described](https://html.spec.whatwg.org/multipage/document-sequences.html#creating-a-new-top-level-traversable) above.
+
